@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IceFocus — Deep Focus Timer</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🧊 IceFocus</div>
+            <ul class="nav-links">
+                <li><a href="#timer-section">Timer</a></li>
+                <li><a href="#study-rooms-section">Study Rooms</a></li>
+                <li><a href="#stats-section">Leaderboard & Stats</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="themeToggle" class="icon-btn" aria-label="Toggle Theme">
+                    <svg class="sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.364l-.707-.707M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <svg class="moon-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+                
+                <div id="auth-container">
+                    <button id="loginBtn" class="btn btn-primary">Sign in with Google</button>
+                    <div id="userProfile" class="user-profile hidden">
+                        <img id="userAvatar" src="" alt="Avatar">
+                        <span id="userName" class="user-name">Guest</span>
+                        <button id="logoutBtn" class="btn btn-secondary">Sign Out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="hero-section">
+            <div class="hero-card glass">
+                <h1 class="hero-title animate-float">🧊 Focus & Melt</h1>
+                <p class="hero-subtitle">Melt down distractions into deep work. Complete your intervals to melt the interactive ice cube. Sync your progress, compete on the leaderboard, and work together in live rooms.</p>
+                <div class="hero-buttons">
+                    <button id="heroStartBtn" class="btn btn-primary btn-lg">Begin Melting</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="timer-section" class="workspace-section">
+            <div class="workspace-container">
+                <div class="left-panel glass">
+                    <div class="panel-segment">
+                        <h3>Set Timer</h3>
+                        <div class="quick-times-grid">
+                            <button class="time-preset-btn active" data-mins="25">25m</button>
+                            <button class="time-preset-btn" data-mins="45">45m</button>
+                            <button class="time-preset-btn" data-mins="60">60m</button>
+                        </div>
+                        <div class="custom-time-input-group">
+                            <label for="customTimeInput">Custom Minutes (1 - 720)</label>
+                            <div class="input-row">
+                                <input type="number" id="customTimeInput" min="1" max="720" placeholder="25">
+                                <button id="applyCustomTime" class="btn btn-secondary">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-segment">
+                        <h3>Daily Target</h3>
+                        <div class="goal-selector">
+                            <select id="dailyGoalSelect">
+                                <option value="1">1 Hour</option>
+                                <option value="2" selected>2 Hours</option>
+                                <option value="4">4 Hours</option>
+                                <option value="8">8 Hours</option>
+                            </select>
+                        </div>
+                        <div class="goal-progress-bar">
+                            <div id="goalProgressBarFill" class="goal-progress-fill"></div>
+                        </div>
+                        <span id="goalProgressText" class="goal-progress-text">0% completed today</span>
+                    </div>
+
+                    <div class="panel-segment">
+                        <h3>Ambient Atmospheres</h3>
+                        <div class="ambient-list">
+                            <div class="ambient-row" data-sound="rain">
+                                <span class="ambient-label">Soft Rain</span>
+                                <div class="ambient-controls">
+                                    <button class="ambient-toggle-btn">Play</button>
+                                    <input type="range" class="ambient-volume" min="0" max="1" step="0.1" value="0.5">
+                                </div>
+                            </div>
+                            <div class="ambient-row" data-sound="ocean">
+                                <span class="ambient-label">Ocean Waves</span>
+                                <div class="ambient-controls">
+                                    <button class="ambient-toggle-btn">Play</button>
+                                    <input type="range" class="ambient-volume" min="0" max="1" step="0.1" value="0.5">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workspace-center">
+                    <div id="motivationalQuote" class="quote-display">"Your focus belongs to you. Guard it."</div>
+                    
+                    <div class="ice-stage-container">
+                        <svg class="progress-ring-svg" viewBox="0 0 400 400">
+                            <circle class="progress-ring-track" cx="200" cy="200" r="185"></circle>
+                            <circle id="progressRingCircle" class="progress-ring-indicator" cx="200" cy="200" r="185"></circle>
+                        </svg>
+
+                        <div class="ice-simulation-viewport">
+                            <div id="waterPuddle" class="water-puddle"></div>
+                            <div id="iceCubeWrapper" class="ice-cube-wrapper">
+                                <div class="ice-cube">
+                                    <div class="face front"></div>
+                                    <div class="face back"></div>
+                                    <div class="face right"></div>
+                                    <div class="face left"></div>
+                                    <div class="face top"></div>
+                                    <div class="face bottom"></div>
+                                </div>
+                            </div>
+                            <div id="dripEmitter" class="drip-emitter"></div>
+
+                            <div id="successSplash" class="success-splash-layer hidden">
+                                <h2>Ice Melted!</h2>
+                                <p>Concentration target achieved.</p>
+                            </div>
+                        </div>
+
+                        <div class="timer-digits-overlay">
+                            <div id="timeDisplayString">25:00</div>
+                            <div id="sessionCounterTag" class="session-counter-badge">Session #1</div>
+                        </div>
+                    </div>
+
+                    <div class="timer-controls-row">
+                        <button id="startPauseBtn" class="btn btn-primary btn-xl">Start Session</button>
+                        <button id="resetBtn" class="btn-icon-round glass" disabled>
+                            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm-6.8 5.2L3.74 7.74C2.97 9 2.5 10.43 2.5 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8z"/></svg>
+                        </button>
+                        <button id="fullscreenToggleBtn" class="btn-icon-round glass">
+                            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                        </button>
+                    </div>
+                    <div class="hotkeys-legend">Press [Space] to Pause/Play · [F] for Fullscreen · [R] to Reset</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="study-rooms-section" class="workspace-section">
+            <h2 class="section-title">Online Study Rooms</h2>
+            <div class="study-rooms-layout">
+                <div class="rooms-sidebar glass">
+                    <h3>Available Rooms</h3>
+                    <div class="rooms-list" id="roomsList">
+                        </div>
+                    <div class="create-room-box">
+                        <input type="text" id="newRoomName" placeholder="New room name...">
+                        <button id="createRoomBtn" class="btn btn-primary">Create Room</button>
+                    </div>
+                </div>
+                <div class="room-workspace glass">
+                    <div id="noRoomActive" class="no-room-placeholder">
+                        <p>Select a study room on the left or create one to coordinate focus sessions with others in real-time!</p>
+                    </div>
+                    <div id="activeRoomContainer" class="active-room-view hidden">
+                        <div class="room-header">
+                            <h3 id="activeRoomTitle">Room: Deep Work</h3>
+                            <button id="leaveRoomBtn" class="btn btn-secondary">Leave Room</button>
+                        </div>
+                        <div class="room-users-grid" id="roomUsersGrid">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="stats-section" class="stats-section">
+            <h2 class="section-title">Performance Analytics</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card glass">
+                    <span class="stat-label">Concentrated Today</span>
+                    <h3 id="statTodayTime">0m</h3>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-label">This Week</span>
+                    <h3 id="statWeeklyTime">0h 0m</h3>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-label">Current Streak</span>
+                    <h3 id="statCurrentStreak">0 Days</h3>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-label">Longest Streak</span>
+                    <h3 id="statBestStreak">0 Days</h3>
+                </div>
+            </div>
+
+            <div class="leaderboard-layout">
+                <div class="leaderboard-container glass">
+                    <h3>Global Leaderboard</h3>
+                    <div class="leaderboard-table-wrapper">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>User</th>
+                                    <th>Weekly Focus</th>
+                                    <th>Streak</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody">
+                                <tr><td colspan="4" class="table-loading">Loading global leaderboard records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="achievements-container glass">
+                    <h3>Unlocked Badges</h3>
+                    <div id="badgesGrid" class="badges-grid">
+                        <div class="badge-item locked" data-badge="first_session">
+                            <div class="badge-graphic">💧</div>
+                            <h4>First Melt</h4>
+                            <p>Completed your first individual focus session</p>
+                        </div>
+                        <div class="badge-item locked" data-badge="two_hours">
+                            <div class="badge-graphic">🌊</div>
+                            <h4>Deep River</h4>
+                            <p>Accumulate 2 hours of focused study time</p>
+                        </div>
+                        <div class="badge-item locked" data-badge="seven_streak">
+                            <div class="badge-graphic">🔥</div>
+                            <h4>Glacier Fire</h4>
+                            <p>Maintain a consecutive 7-day study streak</p>
+                        </div>
+                        <div class="badge-item locked" data-badge="co_worker">
+                            <div class="badge-graphic">👥</div>
+                            <h4>Melt Crew</h4>
+                            <p>Join an active online room and study with others</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="glass-footer">
+        <p>© 2026 IceFocus. Encrypted Cloud Storage System powered by Firebase.</p>
+    </footer>
+
+    <div id="toastNotification" class="toast hidden"></div>
+    <div id="achievementPopup" class="achievement-popup hidden">
+        <span class="achievement-icon">🏆</span>
+        <div>
+            <span class="achievement-label">Achievement Unlocked!</span>
+            <span id="achievementTitle">Badge Earned</span>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
